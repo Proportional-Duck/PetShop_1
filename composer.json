@@ -1,7 +1,5 @@
 {
     "name": "rowtech/petshop",
     "description": "Pet Shop Website with PHP and MongoDB",
-    "require": {
-        "mongodb/mongodb": "^1.15"
-    }
+    "require": {}
 }

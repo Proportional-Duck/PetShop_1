@@ -1,11 +1,12 @@
 <?php
-require_once __DIR__ . '/../../vendor/autoload.php';
+// require_once __DIR__ . '/../../vendor/autoload.php';
+require_once __DIR__ . '/MysqlAdapter.php';
 
 use MongoDB\Client;
 
 function getDatabase() {
     try {
-        // Replace with your MongoDB connection string if different
+        // The Shim Client ignores the URI and connects to local MySQL by default
         $client = new Client("mongodb://localhost:27017");
         return $client->selectDatabase('petshop_db');
     } catch (Exception $e) {
