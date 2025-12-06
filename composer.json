@@ -1,5 +1,5 @@
 {
     "name": "rowtech/petshop",
-    "description": "Pet Shop Website with PHP and MongoDB",
+    "description": "Pet Shop Website with PHP and MySQL",
     "require": {}
 }
