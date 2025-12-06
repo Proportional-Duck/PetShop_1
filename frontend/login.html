@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Pet Shop Paradise</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body style="display: flex; justify-content: center; align-items: center; height: 100vh;">
+
+    <div class="glass" style="padding: 3rem; width: 100%; max-width: 400px; text-align: center;">
+        <h2 style="margin-bottom: 2rem;">Welcome Back! 🐾</h2>
+        
+    <div id="error-msg" style="background: #ff7675; color: white; padding: 0.5rem; border-radius: 5px; margin-bottom: 1rem; display: none;"></div>
+
+        <form id="login-form">
+            <input type="email" id="email" placeholder="Email Address" required style="width: 100%; padding: 0.8rem; margin-bottom: 1rem; border: 1px solid rgba(255,255,255,0.5); background: rgba(255,255,255,0.5); border-radius: 5px;">
+            <input type="password" id="password" placeholder="Password" required style="width: 100%; padding: 0.8rem; margin-bottom: 1rem; border: 1px solid rgba(255,255,255,0.5); background: rgba(255,255,255,0.5); border-radius: 5px;">
+            
+            <button type="submit" class="btn-primary" style="width: 100%;">Login</button>
+        </form>
+
+        <p style="margin-top: 1rem;">Don't have an account? <a href="register.html" style="color: var(--primary-color);">Register</a></p>
+        <p style="margin-top: 0.5rem;"><a href="forgot_password.html" style="color: #666; font-size: 0.9rem;">Forgot Password?</a></p>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // Use simulation function from app.js
+            const result = mockLogin(email, password);
+            const errorDiv = document.getElementById('error-msg');
+
+            if (result.success) {
+                alert("Login successful! Welcome " + result.user.name);
+                window.location.href = 'index.html';
+            } else {
+                // Show specific error as requested
+                errorDiv.innerText = result.message;
+                errorDiv.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

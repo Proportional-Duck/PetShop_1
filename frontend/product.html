@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - Pet Shop Paradise</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="glass-header">
+        <div class="logo">PetShop</div>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="shop.html">Shop</a>
+            <a href="vet.html">Vet Appointment</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+        <div class="user-actions">
+            <a href="cart.html" class="cart-icon">🛒 <span id="cart-count">0</span></a>
+        </div>
+    </header>
+
+    <main style="padding: 3rem; display: flex; justify-content: center;">
+        <div class="glass" style="display: flex; gap: 3rem; padding: 3rem; max-width: 900px; width: 100%;">
+            <div style="flex: 1; min-height: 300px; background: #eee; border-radius: 10px;">
+                <!-- Product Image Placeholder -->
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                <h1 id="p-name">Premium Cat Food</h1>
+                <p style="font-size: 1.5rem; color: var(--primary-color); font-weight: bold; margin: 1rem 0;">$25.99</p>
+                <p style="color: #666; line-height: 1.6;">High quality ingredients for your furry friend. Contains essential vitamins and minerals.</p>
+                
+                <div style="margin-top: 2rem;">
+                    <label>Quantity:</label>
+                    <input type="number" value="1" min="1" style="padding: 0.5rem; width: 60px; border-radius: 5px; border: 1px solid #ccc;">
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <button class="btn-primary" onclick="handleAddToCart()">Add to Cart</button>
+                    <button class="btn-primary" style="background: var(--accent-color); margin-left: 1rem;" onclick="confirmBuy()">Buy Now</button>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Parse ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = parseInt(urlParams.get('id'));
+        
+        // Use Global MOCK_PRODUCTS from app.js
+        const product = MOCK_PRODUCTS.find(p => p.id === productId);
+
+        if (product) {
+            // Render Product Info
+            document.getElementById('p-name').innerText = product.name;
+            document.querySelector('p[style*="font-weight: bold"]').innerText = '$' + product.price.toFixed(2);
+            document.querySelector('p[style*="color: #666"]').innerText = `Brand: ${product.brand} | Category: ${product.category}`;
+            // Image placeholder logic
+        } else {
+            document.body.innerHTML = "<h1 style='text-align:center; margin-top:5rem;'>Product Not Found</h1><div style='text-align:center'><a href='shop.html'>Return to Shop</a></div>";
+        }
+
+        function handleAddToCart(silent = false) {
+            if(product) {
+                const qty = parseInt(document.querySelector('input[type="number"]').value);
+                addToCart({ ...product, quantity: qty }, !silent);
+            }
+        }
+
+        function confirmBuy() {
+            if(confirm("Are you sure you want to buy this?")) {
+                // Add to cart silently and go to checkout
+                handleAddToCart(true);
+                window.location.href = 'checkout.html';
+            }
+        }
+    </script>
+</body>
+</html>

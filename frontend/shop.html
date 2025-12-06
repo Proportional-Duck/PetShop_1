@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop - Pet Shop Paradise</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="glass-header">
+        <div class="logo">PetShop</div>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="shop.html" class="active">Shop</a>
+            <a href="vet.html">Vet Appointment</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+        <div class="user-actions">
+            <a href="cart.html" class="cart-icon">🛒 <span id="cart-count">0</span></a>
+            <a href="login.html" class="profile-icon">👤</a>
+        </div>
+    </header>
+
+    <main style="padding: 2rem;">
+        <h1 id="category-title">All Products</h1>
+        
+        <div class="shop-container" style="display: flex; gap: 2rem; margin-top: 1rem;">
+            <aside class="glass" style="width: 250px; padding: 1.5rem; height: fit-content;">
+                <h3>Filters</h3>
+                <div style="margin-top: 1rem;">
+                    <h4>Category</h4>
+                    <ul style="list-style: none; margin-top: 0.5rem;">
+                        <li><a href="subcategory.html?animal=cat">Cat</a></li>
+                        <li><a href="subcategory.html?animal=dog">Dog</a></li>
+                        <li><a href="subcategory.html?animal=bird">Bird</a></li>
+                        <li><a href="subcategory.html?animal=fish">Fish</a></li>
+                        <li><a href="subcategory.html?animal=small_pet">Small Pet</a></li>
+                    </ul>
+                </div>
+                <div style="margin-top: 1.5rem;">
+                    <h4>Sort By</h4>
+                    <select id="sort-select" style="width: 100%; padding: 0.5rem; margin-top: 0.5rem;">
+                        <option value="recommended">Recommended</option>
+                        <option value="price_low">Price: Low to High</option>
+                        <option value="price_high">Price: High to Low</option>
+                    </select>
+                </div>
+            </aside>
+
+            <section id="product-grid" style="flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem;">
+                <!-- Products will be loaded here via JS -->
+                <p>Loading products...</p>
+            </section>
+        </div>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Inline script for shop specific logic (can be moved to app.js later)
+        const urlParams = new URLSearchParams(window.location.search);
+        const category = urlParams.get('category'); // Legacy support
+        const animal = urlParams.get('animal');
+        const type = urlParams.get('type');
+        const brand = urlParams.get('brand');
+        const query = urlParams.get('q');
+
+        let title = "All Products";
+        if (query) title = `Search Results for "${query}"`;
+        else if (brand) title = `${brand} (${animal ? animal : ''} ${type ? type : ''})`;
+        else if (type) title = `${animal} ${type}`;
+        else if (animal || category) title = (animal || category).toUpperCase() + " Products";
+
+        document.getElementById('category-title').innerText = title;
+
+        // Initialize Data (MOCK_PRODUCTS is in app.js)
+        // Ensure app.js is loaded first (it is in line 58)
+
+        // Filter logic
+        let filtered = MOCK_PRODUCTS;
+        
+        if (animal || category) filtered = filtered.filter(p => p.category === (animal || category));
+        if (type) filtered = filtered.filter(p => p.type.includes(type.toLowerCase()));
+        if (brand) filtered = filtered.filter(p => p.brand === brand);
+        if (query) filtered = filtered.filter(p => p.name.toLowerCase().includes(query.toLowerCase()));
+
+        // Sorting / Recommendation Logic
+        const sortSelect = document.getElementById('sort-select');
+        
+        function applySort() {
+            const sortValue = sortSelect.value;
+            let displayList = [...filtered];
+
+            if (sortValue === 'recommended') {
+                // Filter to show only recommended items FIRST, or just filter them? 
+                // Usually "Sort by Recommended" just puts them at top or is default order if tailored.
+                // Let's filter to ONLY recommended if specifically asked, OR just sort them to top.
+                // User requirement: "Recommendation button is not working". 
+                // Let's make it sort recommended items to top.
+                displayList.sort((a, b) => (b.recommended === true) - (a.recommended === true));
+            } else if (sortValue === 'price_low') {
+                displayList.sort((a, b) => a.price - b.price);
+            } else if (sortValue === 'price_high') {
+                displayList.sort((a, b) => b.price - a.price);
+            }
+            renderGrid(displayList);
+        }
+
+        sortSelect.addEventListener('change', applySort);
+
+        const grid = document.getElementById('product-grid');
+        
+        function renderGrid(list) {
+            if (list.length === 0) {
+                grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">No products found matching your criteria.</p>';
+            } else {
+                grid.innerHTML = list.map(p => `
+                    <div class="glass" style="padding: 1rem; text-align: center; position: relative;">
+                        ${p.recommended ? '<span style="position: absolute; top: 10px; right: 10px; background: #ff7675; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">Recommended</span>' : ''}
+                        <div style="height: 150px; background: #eee; margin-bottom: 1rem; border-radius: 5px;"></div>
+                        <h3>${p.name}</h3>
+                        <p style="color: #666; font-size: 0.9rem;">${p.brand}</p>
+                        <p style="color: var(--primary-color); font-weight: bold;">$${p.price.toFixed(2)}</p>
+                        <a href="product.html?id=${p.id}" class="btn-primary" style="display: inline-block; margin-top: 0.5rem; font-size: 0.9rem;">View</a>
+                        <br>
+                        <button onclick='addToCart(${JSON.stringify(p)})' style="background:none; border:none; cursor:pointer; margin-top:0.5rem; color:var(--primary-color); font-size:0.9rem; text-decoration:underline;">Add to Cart</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Initial Render
+        applySort();
+    </script>
+</body>
+</html>

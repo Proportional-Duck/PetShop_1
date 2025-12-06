@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Type - Pet Shop Paradise</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="glass-header">
+        <div class="logo">PetShop</div>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="shop.html">Shop</a>
+        </nav>
+        <div class="user-actions">
+            <a href="cart.html" class="cart-icon">🛒</a>
+        </div>
+    </header>
+
+    <main style="padding: 3rem; text-align: center;">
+        <button onclick="window.history.back()" class="btn-primary" style="margin-bottom: 2rem; background: #636e72;">&larr; Go Back</button>
+        <h1 id="animal-title">What are you looking for?</h1>
+        <p style="margin-bottom: 2rem;">Select a category for your pet</p>
+        
+        <div class="category-grid" id="subcat-grid" style="max-width: 800px; margin: 0 auto; gap: 2rem;">
+            <!-- Populated by JS -->
+        </div>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const animal = params.get('animal') || 'pet';
+        
+        document.getElementById('animal-title').innerText = `What does your ${animal} need?`;
+
+        // Definition of subcats map (Expanded)
+        const subcats = {
+            'cat': ['Food', 'Home', 'Utensils', 'Toy', 'Medicine', 'Leash', 'Bed', 'Litter', 'Potty', 'Shampoo', 'Carrying Bag', 'Cottage'],
+            'dog': ['Food', 'Accessories', 'Medicine', 'Home', 'Toy', 'Leash', 'Shampoo', 'Carrying Bag', 'Cottage', 'Bed'],
+            'fish': ['Food', 'Aquarium', 'Decor', 'Medicine', 'Utensils', 'Filter', 'Pump'],
+            'bird': ['Food', 'Cage', 'Toy', 'Medicine', 'Mirror', 'Utensils', 'Perch'],
+            'small_pet': ['Food', 'Cage', 'Toy', 'Bedding', 'Hamster Wheel', 'Water Bottle', 'Food Bottle', 'Shampoo']
+        };
+
+        const grid = document.getElementById('subcat-grid');
+        const list = subcats[animal] || subcats['cat']; // fallback
+
+        grid.innerHTML = list.map(item => `
+            <a href="brands.html?animal=${animal}&type=${item.toLowerCase()}" class="category-card" style="padding: 2rem; font-size: 1.2rem;">
+                <span>${item}</span>
+            </a>
+        `).join('');
+    </script>
+</body>
+</html>

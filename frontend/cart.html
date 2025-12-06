@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart - Pet Shop Paradise</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="glass-header">
+        <div class="logo">PetShop</div>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="shop.html">Shop</a>
+            <a href="vet.html">Vet Appointment</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+        <div class="user-actions">
+            <a href="cart.html" class="cart-icon active">🛒 <span id="cart-count">1</span></a>
+        </div>
+    </header>
+
+    <main style="padding: 2rem; max-width: 1000px; margin: 0 auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h1>Your Shopping Cart</h1>
+            <button id="clear-cart-btn" style="background: #ff7675; color: white; border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer;">Clear Cart 🗑️</button>
+        </div>
+        
+        <div style="display: flex; gap: 2rem;">
+            <div style="flex: 2;" id="cart-items-container">
+                <!-- Cart Items will be loaded here via JS -->
+            </div>
+
+            <div class="glass" style="flex: 1; padding: 1.5rem; height: fit-content;">
+                <h3>Order Summary</h3>
+                <div style="display: flex; justify-content: space-between; margin-top: 1rem;">
+                    <span>Subtotal</span>
+                    <span id="subtotal">$0.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 0.5rem;">
+                    <span>Tax (10%)</span>
+                    <span id="tax">$0.00</span>
+                </div>
+                <hr style="margin: 1rem 0; opacity: 0.3;">
+                <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 1.2rem;">
+                    <span>Total</span>
+                    <span id="total">$0.00</span>
+                </div>
+                
+                <h4 style="margin-top: 1.5rem;">Payment Method</h4>
+                <div style="margin-top: 0.5rem;">
+                    <label><input type="radio" name="payment" checked> Visa/MasterCard</label><br>
+                    <label><input type="radio" name="payment"> PayPal</label><br>
+                    <label><input type="radio" name="payment"> Cash on Delivery</label>
+                </div>
+
+                <button onclick="window.location.href='checkout.html'" class="btn-primary" style="width: 100%; margin-top: 1.5rem;">Proceed to Checkout</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Load Cart from LocalStorage
+        let cart = getCart(); // Defined in app.js
+
+        const container = document.getElementById('cart-items-container');
+        
+        function renderCart() {
+            container.innerHTML = '';
+            let subtotal = 0;
+
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="glass" style="padding: 2rem; text-align: center;">Your cart is empty. <a href="shop.html" style="color: var(--primary-color);">Go Shopping</a></p>';
+                updateTotals(0);
+                return;
+            }
+
+            cart.forEach((item, index) => {
+                subtotal += item.price * item.quantity;
+                container.innerHTML += `
+                    <div class="glass" style="padding: 1.5rem; display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.5rem;">
+                        <div style="width: 80px; height: 80px; background: #eee; border-radius: 10px;">
+                            ${item.image && item.image !== 'placeholder.png' ? `<img src="images/${item.image}" alt="${item.name}" style="width:100%; height:100%; object-fit:cover; border-radius:10px;" onerror="this.style.display='none'">` : ''}
+                        </div>
+                        <div style="flex: 1;">
+                            <h3>${item.name}</h3>
+                            <p style="color: #666;">Brand: ${item.brand || 'Generic'}</p>
+                            <p style="color: var(--primary-color); font-weight: bold;">$${item.price.toFixed(2)}</p>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <button onclick="updateQty(${index}, -1)" style="padding: 0.2rem 0.5rem; cursor: pointer;">-</button>
+                            <span style="min-width: 20px; text-align: center;">${item.quantity}</span>
+                            <button onclick="updateQty(${index}, 1)" style="padding: 0.2rem 0.5rem; cursor: pointer;">+</button>
+                        </div>
+                        <button onclick="removeCartItem(${index})" style="background: none; border: none; color: #ff7675; cursor: pointer; font-size: 1.2rem; margin-left: 1rem;">&times;</button>
+                    </div>
+                `;
+            });
+            updateTotals(subtotal);
+        }
+
+        function updateTotals(subtotal) {
+            const tax = subtotal * 0.10;
+            const total = subtotal + tax;
+            const subElem = document.getElementById('subtotal');
+            const taxElem = document.getElementById('tax');
+            const totElem = document.getElementById('total');
+            
+            if(subElem) subElem.innerText = '$' + subtotal.toFixed(2);
+            if(taxElem) taxElem.innerText = '$' + tax.toFixed(2);
+            if(totElem) totElem.innerText = '$' + total.toFixed(2);
+            
+            updateCartCount(); // Sync header
+        }
+
+        function removeCartItem(index) {
+            cart.splice(index, 1);
+            saveCart(cart); // Persist
+            renderCart();
+        }
+
+        function updateQty(index, change) {
+            if (cart[index].quantity + change > 0) {
+                cart[index].quantity += change;
+                saveCart(cart); // Persist
+                renderCart();
+            }
+        }
+
+        document.getElementById('clear-cart-btn').addEventListener('click', () => {
+            if(confirm("Are you sure you want to clear your cart?")) {
+                cart = [];
+                saveCart(cart); // Persist
+                renderCart();
+            }
+        });
+
+        // Initialize
+        renderCart();
+    </script>
+</body>
+</html>

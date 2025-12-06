@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vet Appointment - Pet Shop Paradise</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="glass-header">
+        <div class="logo">PetShop</div>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="shop.html">Shop</a>
+            <a href="vet.html" class="active">Vet Appointment</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+        <div class="user-actions">
+            <a href="cart.html" class="cart-icon">🛒</a>
+            <a href="login.html" class="profile-icon">👤</a>
+        </div>
+    </header>
+
+    <main style="padding: 3rem; display: flex; justify-content: center;">
+        <div class="glass" style="max-width: 600px; width: 100%; padding: 2.5rem;">
+            <h2>Book a Vet Appointment 🩺</h2>
+            <p style="margin-bottom: 2rem; color: #666;">Expert care for your beloved friends.</p>
+
+            <form>
+                <div style="margin-bottom: 1rem;">
+                    <label>Pet Name</label>
+                    <input type="text" required style="width: 100%; padding: 0.8rem; margin-top: 0.5rem; border: 1px solid #ccc; border-radius: 5px;">
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label>Pet Type</label>
+                    <select style="width: 100%; padding: 0.8rem; margin-top: 0.5rem; border: 1px solid #ccc; border-radius: 5px;">
+                        <option>Dog</option>
+                        <option>Cat</option>
+                        <option>Bird</option>
+                        <option>Other</option>
+                    </select>
+                    <input type="text" id="other-pet-details" placeholder="Please specify pet type and details..." style="width: 100%; padding: 0.8rem; margin-top: 0.5rem; border: 1px solid #ccc; border-radius: 5px; display: none;">
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label>Reason for Visit</label>
+                    <textarea rows="3" style="width: 100%; padding: 0.8rem; margin-top: 0.5rem; border: 1px solid #ccc; border-radius: 5px;"></textarea>
+                </div>
+                <div style="margin-bottom: 2rem;">
+                    <label>Preferred Date</label>
+                    <input type="date" required style="width: 100%; padding: 0.8rem; margin-top: 0.5rem; border: 1px solid #ccc; border-radius: 5px;">
+                </div>
+
+                <button class="btn-primary" style="width: 100%;">Book Appointment</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.querySelector('form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert("Appointment Request Sent! We will contact you shortly.");
+            window.location.href = 'index.html';
+        });
+
+        // Toggle 'Other' input
+        const petSelect = document.querySelector('select');
+        const otherInput = document.getElementById('other-pet-details');
+        petSelect.addEventListener('change', (e) => {
+            if(e.target.value === 'Other') {
+                otherInput.style.display = 'block';
+                otherInput.required = true;
+            } else {
+                otherInput.style.display = 'none';
+                otherInput.required = false;
+            }
+        });
+    </script>
+</body>
+</html>
