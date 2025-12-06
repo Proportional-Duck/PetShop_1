@@ -5,8 +5,7 @@ header("Access-Control-Allow-Methods: POST, GET");
 
 require_once __DIR__ . '/../config/db.php';
 
-$db = getDatabase();
-$collection = $db->orders;
+$pdo = getDatabase();
 
 $method = $_SERVER['REQUEST_METHOD'];
 $data = json_decode(file_get_contents("php://input"), true);
@@ -23,18 +22,21 @@ if ($method === 'POST') {
         exit;
     }
 
+    $newId = bin2hex(random_bytes(12));
     $order = [
+        '_id' => $newId,
         'user_id' => $userId,
         'items' => $cart,
         'total' => $total,
         'payment_method' => $payment,
         'status' => 'pending',
-        'created_at' => new MongoDB\BSON\UTCDateTime()
+        'created_at' => date('c')
     ];
 
-    $result = $collection->insertOne($order);
+    $stmt = $pdo->prepare("INSERT INTO orders (_id, data) VALUES (?, ?)");
+    $stmt->execute([$newId, json_encode($order)]);
 
-    echo json_encode(['success' => true, 'message' => 'Order placed successfully', 'order_id' => (string)$result->getInsertedId()]);
+    echo json_encode(['success' => true, 'message' => 'Order placed successfully', 'order_id' => $newId]);
 
 } else {
     echo json_encode(['message' => 'Cart API ready']);

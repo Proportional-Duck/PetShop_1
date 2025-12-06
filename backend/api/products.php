@@ -4,24 +4,28 @@ header("Access-Control-Allow-Origin: *");
 
 require_once __DIR__ . '/../config/db.php';
 
-$db = getDatabase();
-$collection = $db->products;
+$pdo = getDatabase();
 
-$category = isset($_GET['category']) ? $_GET['category'] : null; // Legacy
+$category = isset($_GET['category']) ? $_GET['category'] : null;
 $animal = isset($_GET['animal']) ? $_GET['animal'] : null;
 $type = isset($_GET['type']) ? $_GET['type'] : null;
 $brand = isset($_GET['brand']) ? $_GET['brand'] : null;
 $search = isset($_GET['q']) ? $_GET['q'] : null;
 $id = isset($_GET['id']) ? $_GET['id'] : null;
 
-// Action default to fetching products
 $action = isset($_GET['action']) ? $_GET['action'] : 'list';
 
 if ($action === 'brands' && $animal && $type) {
-    // Fetch unique brands for this combo
-    // Requires MongoDB aggregation or distinct query
+    // Fetch unique brands
     try {
-        $brands = $collection->distinct('brand', ['category' => $animal, 'type' => $type]);
+        $sql = "SELECT DISTINCT JSON_UNQUOTE(JSON_EXTRACT(data, '$.brand')) as brand FROM products 
+                WHERE JSON_UNQUOTE(JSON_EXTRACT(data, '$.category')) = ? 
+                AND JSON_UNQUOTE(JSON_EXTRACT(data, '$.type')) = ?";
+        
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$animal, $type]);
+        $brands = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        
         echo json_encode($brands);
     } catch (Exception $e) {
         echo json_encode([]);
@@ -31,32 +35,59 @@ if ($action === 'brands' && $animal && $type) {
 
 if ($id) {
     try {
-        $product = $collection->findOne(['_id' => new MongoDB\BSON\ObjectId($id)]);
-        echo json_encode($product);
+        $stmt = $pdo->prepare("SELECT * FROM products WHERE _id = ?");
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        
+        if ($row) {
+            echo json_encode(json_decode($row['data'], true));
+        } else {
+             echo json_encode(null);
+        }
     } catch (Exception $e) {
         echo json_encode(['error' => 'Invalid ID']);
     }
 } else {
-    $filter = [];
+    $sql = "SELECT * FROM products WHERE 1=1";
+    $params = [];
     
     // Normalize category/animal
-    if ($animal) $filter['category'] = $animal;
-    elseif ($category) $filter['category'] = $category;
+    $targetCat = $animal ?: $category;
+    if ($targetCat) {
+        $sql .= " AND JSON_UNQUOTE(JSON_EXTRACT(data, '$.category')) = ?";
+        $params[] = $targetCat;
+    }
 
-    if ($type) $filter['type'] = $type;
-    if ($brand) $filter['brand'] = $brand;
+    if ($type) {
+        $sql .= " AND JSON_UNQUOTE(JSON_EXTRACT(data, '$.type')) = ?";
+        $params[] = $type;
+    }
+    if ($brand) {
+        $sql .= " AND JSON_UNQUOTE(JSON_EXTRACT(data, '$.brand')) = ?";
+        $params[] = $brand;
+    }
 
     if ($search) {
-        $filter['name'] = ['$regex' => $search, '$options' => 'i'];
+        $sql .= " AND JSON_UNQUOTE(JSON_EXTRACT(data, '$.name')) LIKE ?";
+        $params[] = '%' . $search . '%';
     }
 
-    $cursor = $collection->find($filter);
-    $products = [];
-    foreach ($cursor as $doc) {
-        $doc['_id'] = (string)$doc['_id'];
-        $products[] = $doc;
-    }
+    try {
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+        $rows = $stmt->fetchAll();
+        
+        $products = [];
+        foreach ($rows as $row) {
+            $p = json_decode($row['data'], true);
+            // Ensure ID is set in the object (it is in our schema, but just in case)
+            $p['_id'] = $row['_id'];
+            $products[] = $p;
+        }
 
-    echo json_encode($products);
+        echo json_encode($products);
+    } catch (Exception $e) {
+         echo json_encode([]);
+    }
 }
 ?>
