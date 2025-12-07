@@ -27,7 +27,7 @@ if ($action === 'brands' && $animal && $type) {
         $brands = $stmt->fetchAll(PDO::FETCH_COLUMN);
         
         echo json_encode($brands);
-    } catch (Exception $e) {
+    } catch (\Exception $e) {
         echo json_encode([]);
     }
     exit;
@@ -44,7 +44,7 @@ if ($id) {
         } else {
              echo json_encode(null);
         }
-    } catch (Exception $e) {
+    } catch (\Exception $e) {
         echo json_encode(['error' => 'Invalid ID']);
     }
 } else {
@@ -86,8 +86,8 @@ if ($id) {
         }
 
         echo json_encode($products);
-    } catch (Exception $e) {
-         echo json_encode([]);
-    }
+        } catch (\Exception $e) {
+            echo json_encode([]);
+        }
 }
 ?>

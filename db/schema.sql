@@ -1,0 +1,18 @@
+-- Schema for PEtShop
+CREATE DATABASE IF NOT EXISTS petshop_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE petshop_db;
+
+CREATE TABLE IF NOT EXISTS users (
+  _id VARCHAR(24) PRIMARY KEY,
+  data JSON
+);
+
+CREATE TABLE IF NOT EXISTS products (
+  _id VARCHAR(24) PRIMARY KEY,
+  data JSON
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+  _id VARCHAR(24) PRIMARY KEY,
+  data JSON
+);

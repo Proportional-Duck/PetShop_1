@@ -1,5 +1,7 @@
 {
     "name": "rowtech/petshop",
     "description": "Pet Shop Website with PHP and MySQL",
-    "require": {}
+    "require": {
+        "ext-pdo": "*"
+    }
 }

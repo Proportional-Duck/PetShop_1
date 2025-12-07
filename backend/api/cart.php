@@ -22,21 +22,26 @@ if ($method === 'POST') {
         exit;
     }
 
-    $newId = bin2hex(random_bytes(12));
-    $order = [
-        '_id' => $newId,
-        'user_id' => $userId,
-        'items' => $cart,
-        'total' => $total,
-        'payment_method' => $payment,
-        'status' => 'pending',
-        'created_at' => date('c')
-    ];
+    try {
+        $newId = bin2hex(random_bytes(12));
+        $order = [
+            '_id' => $newId,
+            'user_id' => $userId,
+            'items' => $cart,
+            'total' => $total,
+            'payment_method' => $payment,
+            'status' => 'pending',
+            'created_at' => date('c')
+        ];
 
-    $stmt = $pdo->prepare("INSERT INTO orders (_id, data) VALUES (?, ?)");
-    $stmt->execute([$newId, json_encode($order)]);
+        $stmt = $pdo->prepare("INSERT INTO orders (_id, data) VALUES (?, ?)");
+        $stmt->execute([$newId, json_encode($order)]);
 
-    echo json_encode(['success' => true, 'message' => 'Order placed successfully', 'order_id' => $newId]);
+        echo json_encode(['success' => true, 'message' => 'Order placed successfully', 'order_id' => $newId]);
+    } catch (\Exception $e) {
+        echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+        exit;
+    }
 
 } else {
     echo json_encode(['message' => 'Cart API ready']);

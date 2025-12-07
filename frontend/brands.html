@@ -46,6 +46,7 @@
         const brands = ['Royal Canin', 'Purina', 'Whiskas', 'Pedigree', 'Blue Buffalo', 'Hill\'s Science'];
         
         const grid = document.getElementById('brand-grid');
+   
         grid.innerHTML = brands.map(brand => `
             <a href="shop.html?animal=${animal}&type=${type}&brand=${brand}" class="category-card" style="padding: 1.5rem;">
                 <h3>${brand}</h3>
