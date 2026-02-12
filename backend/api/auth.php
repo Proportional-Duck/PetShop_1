@@ -6,7 +6,13 @@ header("Access-Control-Allow-Headers: Content-Type");
 
 require_once __DIR__ . '/../config/db.php';
 
-$pdo = getDatabase();
+try {
+    $db = getDatabase();
+    $users = $db->users;
+} catch (Exception $e) {
+    echo json_encode(['success' => false, 'message' => 'Database connection failed']);
+    exit;
+}
 
 $data = json_decode(file_get_contents("php://input"), true);
 $action = isset($_GET['action']) ? $_GET['action'] : '';
@@ -22,68 +28,54 @@ if ($action === 'register') {
         exit;
     }
 
-    try {
-        // Check existing user using JSON extraction
-        $stmt = $pdo->prepare("SELECT * FROM users WHERE JSON_UNQUOTE(JSON_EXTRACT(data, '$.email')) = ?");
-        $stmt->execute([$email]);
-        if ($stmt->fetch()) {
-            echo json_encode(['success' => false, 'message' => 'User already exists']);
-            exit;
-        }
-
-        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-        $newUser = [
-            'fname' => $fname,
-            'lname' => $lname,
-            'email' => $email,
-            'password' => $hashedPassword,
-            'created_at' => date('c') // ISO8601
-        ];
-        
-        // Generate simulated Mongo ID (24 hex chars)
-        $newId = bin2hex(random_bytes(12));
-        $newUser['_id'] = $newId;
-
-        $stmt = $pdo->prepare("INSERT INTO users (_id, data) VALUES (?, ?)");
-        $stmt->execute([$newId, json_encode($newUser)]);
-
-        echo json_encode(['success' => true, 'message' => 'Registration successful!']);
-    } catch (\Exception $e) {
-        echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    // Check if user exists
+    $existingUser = $users->findOne(['email' => $email]);
+    if ($existingUser) {
+        echo json_encode(['success' => false, 'message' => 'User already exists']);
         exit;
+    }
+
+    $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+    $newUser = [
+        'fname' => $fname,
+        'lname' => $lname,
+        'email' => $email,
+        'password' => $hashedPassword,
+        'role' => 'user', // Default role
+        'created_at' => date('c')
+    ];
+
+    try {
+        $result = $users->insertOne($newUser);
+        echo json_encode(['success' => true, 'message' => 'Registration successful!']);
+    } catch (Exception $e) {
+        echo json_encode(['success' => false, 'message' => 'Error registering user: ' . $e->getMessage()]);
     }
 
 } elseif ($action === 'login') {
     $email = $data['email'] ?? '';
     $password = $data['password'] ?? '';
 
-    try {
-        $stmt = $pdo->prepare("SELECT * FROM users WHERE JSON_UNQUOTE(JSON_EXTRACT(data, '$.email')) = ?");
-        $stmt->execute([$email]);
-        $row = $stmt->fetch();
+    $user = $users->findOne(['email' => $email]);
 
-        if (!$row) {
-            echo json_encode(['success' => false, 'message' => 'You are not a user. Please register first.']);
-            exit;
-        }
-
-        $user = json_decode($row['data'], true);
-
-        if (password_verify($password, $user['password'])) {
-            echo json_encode([
-                'success' => true, 
-                'message' => 'Login successful', 
-                'user' => [
-                    'id' => $user['_id'],
-                    'name' => isset($user['fname']) ? $user['fname'] . ' ' . $user['lname'] : 'User'
-                ]
-            ]);
-        } else {
-            echo json_encode(['success' => false, 'message' => 'Password wrong.']);
-        }
-    } catch (\Exception $e) {
-        echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    if (!$user) {
+        echo json_encode(['success' => false, 'message' => 'You are not a user. Please register first.']);
         exit;
+    }
+
+    $userArray = (array)$user;
+    if (password_verify($password, $userArray['password'])) {
+        echo json_encode([
+            'success' => true, 
+            'message' => 'Login successful', 
+            'user' => [
+                'id' => (string)$userArray['_id'],
+                'name' => isset($userArray['fname']) ? $userArray['fname'] . ' ' . $userArray['lname'] : 'User',
+                'role' => isset($userArray['role']) ? $userArray['role'] : 'user'
+            ]
+        ]);
+    } else {
+        echo json_encode(['success' => false, 'message' => 'Password wrong.']);
     }
 
 } else {

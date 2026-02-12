@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/index.css" rel="stylesheet">
+    <style>
+        .sidebar { height: 100vh; background-color: #343a40; color: white; padding: 20px; }
+        .main-content { padding: 20px; }
+    </style>
+</head>
+<body>
+<div class="d-flex">
+    <div class="sidebar col-md-2" id="admin-nav"></div>
+    <div class="main-content col-md-10 bg-light">
+        <h2 class="mb-4">Orders</h2>
+        <table class="table table-striped bg-white">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>User</th>
+                    <th>Total</th>
+                    <th>Items</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="orders-table-body"></tbody>
+        </table>
+    </div>
+</div>
+<script src="js/admin.js"></script>
+<script>
+    async function loadOrders() {
+        const res = await fetch(`${ADMIN_API}?action=orders&admin_id=${getAdminId()}`);
+        const data = await res.json();
+        if(data.success) {
+            const tbody = document.getElementById('orders-table-body');
+            tbody.innerHTML = '';
+            data.orders.forEach(o => {
+                const tr = document.createElement('tr');
+                const itemsCount = o.items ? o.items.length : 0;
+                tr.innerHTML = `
+                    <td>${o._id}</td>
+                    <td>${o.user_id}</td>
+                    <td>$${o.total}</td>
+                    <td>${itemsCount}</td>
+                    <td>
+                        <span class="badge ${getStatusBadge(o.status)}">${o.status}</span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-info" onclick="updateStatus('${o._id}', 'shipped')">Ship</button>
+                        <button class="btn btn-sm btn-success" onclick="updateStatus('${o._id}', 'completed')">Complete</button>
+                        <button class="btn btn-sm btn-danger" onclick="updateStatus('${o._id}', 'cancelled')">Cancel</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+    }
+
+    function getStatusBadge(status) {
+        if(status === 'completed') return 'bg-success';
+        if(status === 'cancelled') return 'bg-danger';
+        if(status === 'shipped') return 'bg-info';
+        return 'bg-warning';
+    }
+
+    async function updateStatus(id, status) {
+        if(!confirm(`Mark as ${status}?`)) return;
+        const res = await fetch(`${ADMIN_API}?action=update_order_status`, {
+            method: 'POST',
+            body: JSON.stringify({admin_id: getAdminId(), order_id: id, status})
+        });
+        const data = await res.json();
+        if(data.success) loadOrders();
+        else alert(data.message);
+    }
+    loadOrders();
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/index.css" rel="stylesheet">
+    <style>
+        .sidebar { height: 100vh; background-color: #343a40; color: white; padding: 20px; }
+        .main-content { padding: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="d-flex">
+    <div class="sidebar col-md-2" id="admin-nav"></div>
+
+    <div class="main-content col-md-10 bg-light">
+        <h2 class="mb-4">Manage Products</h2>
+        <button class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#productModal" onclick="clearForm()">+ Add Product</button>
+        
+        <table class="table table-striped bg-white">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="products-table-body">
+                <!-- Products loaded here -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal fade" id="productModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Add Product</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="p_id">
+                <div class="mb-2"><label>Name</label><input type="text" id="p_name" class="form-control"></div>
+                <div class="mb-2"><label>Category</label><input type="text" id="p_category" class="form-control" placeholder="Dog/Cat"></div>
+                <div class="mb-2"><label>Type</label><input type="text" id="p_type" class="form-control" placeholder="Food/Toy"></div>
+                <div class="mb-2"><label>Brand</label><input type="text" id="p_brand" class="form-control"></div>
+                <div class="mb-2"><label>Price</label><input type="number" id="p_price" class="form-control"></div>
+                <div class="mb-2"><label>Image URL</label><input type="text" id="p_image" class="form-control"></div>
+                <div class="mb-2"><label>Description</label><textarea id="p_description" class="form-control"></textarea></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="saveProduct()">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/admin.js"></script>
+<script>
+    async function loadProducts() {
+        const res = await fetch(`${ADMIN_API}?action=products&admin_id=${getAdminId()}`);
+        const data = await res.json();
+        const tbody = document.getElementById('products-table-body');
+        tbody.innerHTML = '';
+        
+        if (data.success && data.products) {
+            data.products.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><img src="${p.image}" width="50"></td>
+                    <td>${p.name}</td>
+                    <td>${p.category}</td>
+                    <td>$${p.price}</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning" onclick='editProduct(${JSON.stringify(p)})'>Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteProduct('${p._id}')">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+    }
+
+    function editProduct(p) {
+        document.getElementById('modalTitle').innerText = 'Edit Product';
+        document.getElementById('p_id').value = p._id;
+        document.getElementById('p_name').value = p.name;
+        document.getElementById('p_category').value = p.category;
+        document.getElementById('p_type').value = p.type;
+        document.getElementById('p_brand').value = p.brand;
+        document.getElementById('p_price').value = p.price;
+        document.getElementById('p_image').value = p.image;
+        document.getElementById('p_description').value = p.description;
+        new bootstrap.Modal(document.getElementById('productModal')).show();
+    }
+
+    function clearForm() {
+        document.getElementById('modalTitle').innerText = 'Add Product';
+        document.getElementById('p_id').value = '';
+        document.querySelectorAll('#productModal input, #productModal textarea').forEach(i => i.value = '');
+    }
+
+    async function saveProduct() {
+        const id = document.getElementById('p_id').value;
+        const body = {
+            admin_id: getAdminId(),
+            name: document.getElementById('p_name').value,
+            category: document.getElementById('p_category').value,
+            type: document.getElementById('p_type').value,
+            brand: document.getElementById('p_brand').value,
+            price: document.getElementById('p_price').value,
+            image: document.getElementById('p_image').value,
+            description: document.getElementById('p_description').value
+        };
+        
+        if (id) body.id = id;
+        
+        const action = id ? 'update_product' : 'add_product';
+        
+        const res = await fetch(`${ADMIN_API}?action=${action}`, {
+            method: 'POST',
+            body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (data.success) {
+            alert('Saved successfully');
+            location.reload();
+        } else {
+            alert(data.message);
+        }
+    }
+
+    async function deleteProduct(id) {
+        if(!confirm('Are you sure?')) return;
+        
+        const res = await fetch(`${ADMIN_API}?action=delete_product`, {
+            method: 'POST',
+            body: JSON.stringify({admin_id: getAdminId(), id})
+        });
+        const data = await res.json();
+        if (data.success) loadProducts();
+        else alert(data.message);
+    }
+
+    loadProducts();
+</script>
+</body>
+</html>

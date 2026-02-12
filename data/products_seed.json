@@ -1,0 +1,168 @@
+[
+    {
+        "id": 1,
+        "name": "Royal Canin Indoor Adult",
+        "price": 28.99,
+        "image": "cat_food.png",
+        "category": "cat",
+        "type": "food",
+        "brand": "Royal Canin",
+        "recommended": true
+    },
+    {
+        "id": 2,
+        "name": "Whiskas Wet Pouches",
+        "price": 12.50,
+        "image": "cat_wet.png",
+        "category": "cat",
+        "type": "food",
+        "brand": "Whiskas"
+    },
+    {
+        "id": 3,
+        "name": "Armarkat Cat Tree",
+        "price": 85.00,
+        "image": "cat_tower.png",
+        "category": "cat",
+        "type": "furniture",
+        "brand": "Armarkat"
+    },
+    {
+        "id": 4,
+        "name": "Tidy Cats Clumping Litter",
+        "price": 15.00,
+        "image": "litter.png",
+        "category": "cat",
+        "type": "litter",
+        "brand": "Tidy Cats"
+    },
+    {
+        "id": 5,
+        "name": "Sherpa Soft Carrier",
+        "price": 35.00,
+        "image": "cat_bag.png",
+        "category": "cat",
+        "type": "travel",
+        "brand": "Sherpa"
+    },
+    {
+        "id": 6,
+        "name": "Blue Buffalo Life Protection",
+        "price": 45.50,
+        "image": "dog_food.png",
+        "category": "dog",
+        "type": "food",
+        "brand": "Blue Buffalo",
+        "recommended": true
+    },
+    {
+        "id": 7,
+        "name": "Greenies Dental Treats",
+        "price": 18.00,
+        "image": "dog_treat.png",
+        "category": "dog",
+        "type": "treats",
+        "brand": "Greenies"
+    },
+    {
+        "id": 8,
+        "name": "Kong Classic Toy",
+        "price": 12.99,
+        "image": "dog_toy.png",
+        "category": "dog",
+        "type": "toy",
+        "brand": "Kong"
+    },
+    {
+        "id": 9,
+        "name": "Kurgo Dog Carrier",
+        "price": 55.00,
+        "image": "dog_bag.png",
+        "category": "dog",
+        "type": "travel",
+        "brand": "Kurgo"
+    },
+    {
+        "id": 10,
+        "name": "TetraMin Tropical Flakes",
+        "price": 8.99,
+        "image": "fish_food.png",
+        "category": "fish",
+        "type": "food",
+        "brand": "Tetra"
+    },
+    {
+        "id": 11,
+        "name": "Fluval Canister Filter",
+        "price": 120.00,
+        "image": "pump.png",
+        "category": "fish",
+        "type": "equipment",
+        "brand": "Fluval",
+        "recommended": true
+    },
+    {
+        "id": 12,
+        "name": "API Stress Coat",
+        "price": 10.50,
+        "image": "water_cond.png",
+        "category": "fish",
+        "type": "care",
+        "brand": "API"
+    },
+    {
+        "id": 13,
+        "name": "Kaytee Forti-Diet Parakeet",
+        "price": 11.00,
+        "image": "bird_food.png",
+        "category": "bird",
+        "type": "food",
+        "brand": "Kaytee"
+    },
+    {
+        "id": 14,
+        "name": "Prevue Pet Cage",
+        "price": 120.00,
+        "image": "cage.png",
+        "category": "bird",
+        "type": "cage",
+        "brand": "Prevue Hendryx"
+    },
+    {
+        "id": 15,
+        "name": "JW Pet Activitoy",
+        "price": 6.99,
+        "image": "mirror.png",
+        "category": "bird",
+        "type": "toy",
+        "brand": "JW Pet"
+    },
+    {
+        "id": 16,
+        "name": "Oxbow Essentials Rabbit Food",
+        "price": 16.99,
+        "image": "small_food.png",
+        "category": "small_pet",
+        "type": "food",
+        "brand": "Oxbow",
+        "recommended": true
+    },
+    {
+        "id": 17,
+        "name": "Kaytee Silent Spinner",
+        "price": 19.99,
+        "image": "wheel.png",
+        "category": "small_pet",
+        "type": "toy",
+        "brand": "Kaytee"
+    },
+    {
+        "id": 18,
+        "name": "Living World Water Bottle",
+        "price": 9.99,
+        "image": "bottle.png",
+        "category": "small_pet",
+        "type": "accessory",
+        "brand": "Living World"
+    }
+]

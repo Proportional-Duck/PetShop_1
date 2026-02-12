@@ -34,6 +34,7 @@
             </div>
             
             <button id="save-btn" class="btn-primary" style="width: 100%;">Save Changes</button>
+            <button id="admin-btn" class="btn-primary" style="width: 100%; margin-top: 1rem; background: #6c5ce7; border:none; display:none;">Admin Panel</button>
             <button id="logout-btn" style="width: 100%; margin-top: 1rem; padding: 0.8rem; background: #ff7675; color: white; border: none; border-radius: 25px; cursor: pointer;">Logout</button>
         </div>
     </main>
@@ -47,6 +48,12 @@
         } else {
             document.getElementById('p-name').value = currentUser.name;
             document.getElementById('p-email').value = currentUser.email;
+            
+            if(currentUser.role === 'admin') {
+                const adminBtn = document.getElementById('admin-btn');
+                adminBtn.style.display = 'block';
+                adminBtn.onclick = () => window.location.href = 'admin.html';
+            }
         }
 
         document.getElementById('logout-btn').addEventListener('click', () => {

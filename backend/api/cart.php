@@ -5,7 +5,13 @@ header("Access-Control-Allow-Methods: POST, GET");
 
 require_once __DIR__ . '/../config/db.php';
 
-$pdo = getDatabase();
+try {
+    $db = getDatabase();
+    $orders = $db->orders;
+} catch (Exception $e) {
+    echo json_encode(['success' => false, 'message' => 'Database connection failed']);
+    exit;
+}
 
 $method = $_SERVER['REQUEST_METHOD'];
 $data = json_decode(file_get_contents("php://input"), true);
@@ -23,9 +29,7 @@ if ($method === 'POST') {
     }
 
     try {
-        $newId = bin2hex(random_bytes(12));
         $order = [
-            '_id' => $newId,
             'user_id' => $userId,
             'items' => $cart,
             'total' => $total,
@@ -34,11 +38,10 @@ if ($method === 'POST') {
             'created_at' => date('c')
         ];
 
-        $stmt = $pdo->prepare("INSERT INTO orders (_id, data) VALUES (?, ?)");
-        $stmt->execute([$newId, json_encode($order)]);
-
-        echo json_encode(['success' => true, 'message' => 'Order placed successfully', 'order_id' => $newId]);
-    } catch (\Exception $e) {
+        $result = $orders->insertOne($order);
+        
+        echo json_encode(['success' => true, 'message' => 'Order placed successfully', 'order_id' => (string)$result->getInsertedId()]);
+    } catch (Exception $e) {
         echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
         exit;
     }

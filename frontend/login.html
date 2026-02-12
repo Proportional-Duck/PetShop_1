@@ -27,21 +27,40 @@
 
     <script src="js/pet.js"></script>
     <script>
-        document.getElementById('login-form').addEventListener('submit', (e) => {
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
-
-            // Use simulation function from app.js
-            const result = mockLogin(email, password);
             const errorDiv = document.getElementById('error-msg');
 
-            if (result.success) {
-                alert("Login successful! Welcome " + result.user.name);
-                window.location.href = 'index.html';
-            } else {
-                // Show specific error as requested
-                errorDiv.innerText = result.message;
+            try {
+                const res = await fetch('http://localhost/petshop/backend/api/auth.php?action=login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const result = await res.json();
+
+                if (result.success) {
+                    // Save to local storage for persistence across pages
+                    localStorage.setItem('user', JSON.stringify(result.user));
+                    // Keep legacy key for compatibility if needed, or just migrate
+                    localStorage.setItem('petshop_current_user', JSON.stringify(result.user)); 
+                    
+                    alert("Login successful! Welcome " + result.user.name);
+                    
+                    if (result.user.role === 'admin') {
+                        window.location.href = 'admin.html';
+                    } else {
+                        window.location.href = 'index.html';
+                    }
+                } else {
+                    errorDiv.innerText = result.message;
+                    errorDiv.style.display = 'block';
+                }
+            } catch (err) {
+                console.error(err);
+                errorDiv.innerText = "Connection error. Please try again.";
                 errorDiv.style.display = 'block';
             }
         });

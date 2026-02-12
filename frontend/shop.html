@@ -57,7 +57,7 @@
 
     <script src="js/pet.js"></script>
     <script>
-        // Inline script for shop specific logic (can be moved to app.js later)
+        // Inline script for shop specific logic
         const urlParams = new URLSearchParams(window.location.search);
         const category = urlParams.get('category'); // Legacy support
         const animal = urlParams.get('animal');
@@ -73,16 +73,34 @@
 
         document.getElementById('category-title').innerText = title;
 
-        // Initialize Data (MOCK_PRODUCTS is in app.js)
-        // Ensure app.js is loaded first (it is in line 58)
+        let allProducts = [];
+        let filtered = [];
 
-        // Filter logic
-        let filtered = MOCK_PRODUCTS;
-        
-        if (animal || category) filtered = filtered.filter(p => p.category === (animal || category));
-        if (type) filtered = filtered.filter(p => p.type.includes(type.toLowerCase()));
-        if (brand) filtered = filtered.filter(p => p.brand === brand);
-        if (query) filtered = filtered.filter(p => p.name.toLowerCase().includes(query.toLowerCase()));
+        async function initShop() {
+            try {
+                // Fetch all products from backend
+                const res = await fetch('http://localhost/petshop/backend/api/products.php');
+                const products = await res.json();
+                
+                if (Array.isArray(products)) {
+                    allProducts = products;
+                }
+            } catch (e) {
+                console.error("Failed to fetch products", e);
+                // Fallback to empty or keep mock if desired, but here we go with API
+                allProducts = []; 
+            }
+
+            // Apply Filters Client-Side (or could use API params)
+            filtered = allProducts;
+            
+            if (animal || category) filtered = filtered.filter(p => p.category === (animal || category));
+            if (type) filtered = filtered.filter(p => p.type && p.type.toLowerCase().includes(type.toLowerCase()));
+            if (brand) filtered = filtered.filter(p => p.brand === brand);
+            if (query) filtered = filtered.filter(p => p.name.toLowerCase().includes(query.toLowerCase()));
+
+            applySort();
+        }
 
         // Sorting / Recommendation Logic
         const sortSelect = document.getElementById('sort-select');
@@ -92,11 +110,6 @@
             let displayList = [...filtered];
 
             if (sortValue === 'recommended') {
-                // Filter to show only recommended items FIRST, or just filter them? 
-                // Usually "Sort by Recommended" just puts them at top or is default order if tailored.
-                // Let's filter to ONLY recommended if specifically asked, OR just sort them to top.
-                // User requirement: "Recommendation button is not working". 
-                // Let's make it sort recommended items to top.
                 displayList.sort((a, b) => (b.recommended === true) - (a.recommended === true));
             } else if (sortValue === 'price_low') {
                 displayList.sort((a, b) => a.price - b.price);
@@ -114,23 +127,28 @@
             if (list.length === 0) {
                 grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">No products found matching your criteria.</p>';
             } else {
-                grid.innerHTML = list.map(p => `
+                grid.innerHTML = list.map(p => {
+                    // Normalize ID for simple JS
+                    const id = p._id || p.id; 
+                    return `
                     <div class="glass" style="padding: 1rem; text-align: center; position: relative;">
                         ${p.recommended ? '<span style="position: absolute; top: 10px; right: 10px; background: #ff7675; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">Recommended</span>' : ''}
-                        <div style="height: 150px; background: #eee; margin-bottom: 1rem; border-radius: 5px;"></div>
+                        <div style="height: 150px; background: #eee; margin-bottom: 1rem; border-radius: 5px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                            ${p.image ? `<img src="${p.image}" style="max-height:100%; max-width:100%;">` : ''}
+                        </div>
                         <h3>${p.name}</h3>
                         <p style="color: #666; font-size: 0.9rem;">${p.brand}</p>
-                        <p style="color: var(--primary-color); font-weight: bold;">$${p.price.toFixed(2)}</p>
-                        <a href="product.html?id=${p.id}" class="btn-primary" style="display: inline-block; margin-top: 0.5rem; font-size: 0.9rem;">View</a>
+                        <p style="color: var(--primary-color); font-weight: bold;">$${parseFloat(p.price).toFixed(2)}</p>
+                        <a href="product.html?id=${id}" class="btn-primary" style="display: inline-block; margin-top: 0.5rem; font-size: 0.9rem;">View</a>
                         <br>
-                        <button onclick='addToCart(${JSON.stringify(p)})' style="background:none; border:none; cursor:pointer; margin-top:0.5rem; color:var(--primary-color); font-size:0.9rem; text-decoration:underline;">Add to Cart</button>
+                        <button onclick='addToCart(${JSON.stringify(p).replace(/'/g, "&#39;")})' style="background:none; border:none; cursor:pointer; margin-top:0.5rem; color:var(--primary-color); font-size:0.9rem; text-decoration:underline;">Add to Cart</button>
                     </div>
-                `).join('');
+                `}).join('');
             }
         }
 
-        // Initial Render
-        applySort();
+        // Start
+        initShop();
     </script>
 </body>
 </html>

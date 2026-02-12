@@ -2,6 +2,6 @@
     "name": "rowtech/petshop",
     "description": "Pet Shop Website with PHP and MySQL",
     "require": {
-        "ext-pdo": "*"
+        "mongodb/mongodb": "^1.16"
     }
 }

@@ -4,7 +4,13 @@ header("Access-Control-Allow-Origin: *");
 
 require_once __DIR__ . '/../config/db.php';
 
-$pdo = getDatabase();
+try {
+    $db = getDatabase();
+    $collection = $db->products;
+} catch (Exception $e) {
+    echo json_encode(['error' => 'Database connection failed']);
+    exit;
+}
 
 $category = isset($_GET['category']) ? $_GET['category'] : null;
 $animal = isset($_GET['animal']) ? $_GET['animal'] : null;
@@ -16,18 +22,14 @@ $id = isset($_GET['id']) ? $_GET['id'] : null;
 $action = isset($_GET['action']) ? $_GET['action'] : 'list';
 
 if ($action === 'brands' && $animal && $type) {
-    // Fetch unique brands
     try {
-        $sql = "SELECT DISTINCT JSON_UNQUOTE(JSON_EXTRACT(data, '$.brand')) as brand FROM products 
-                WHERE JSON_UNQUOTE(JSON_EXTRACT(data, '$.category')) = ? 
-                AND JSON_UNQUOTE(JSON_EXTRACT(data, '$.type')) = ?";
-        
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([$animal, $type]);
-        $brands = $stmt->fetchAll(PDO::FETCH_COLUMN);
-        
+        $filter = [
+            'category' => $animal,
+            'type' => $type
+        ];
+        $brands = $collection->distinct('brand', $filter);
         echo json_encode($brands);
-    } catch (\Exception $e) {
+    } catch (Exception $e) {
         echo json_encode([]);
     }
     exit;
@@ -35,59 +37,67 @@ if ($action === 'brands' && $animal && $type) {
 
 if ($id) {
     try {
-        $stmt = $pdo->prepare("SELECT * FROM products WHERE _id = ?");
-        $stmt->execute([$id]);
-        $row = $stmt->fetch();
+        // ID might be an ObjectId or a string depending on how it was stored
+        $filter = ['_id' => new MongoDB\BSON\ObjectId($id)]; 
+        // Fallback or multiple tries might be needed if IDs are strings, 
+        // but typically they are ObjectIds in MongoDB
         
-        if ($row) {
-            echo json_encode(json_decode($row['data'], true));
+        $product = $collection->findOne($filter);
+        
+        if ($product) {
+            $p = (array) $product;
+            $p['_id'] = (string) $p['_id'];
+            echo json_encode($p);
         } else {
-             echo json_encode(null);
+             // Try string ID if ObjectId failed (legacy data support)
+             $product = $collection->findOne(['_id' => $id]);
+             if ($product) {
+                $p = (array) $product;
+                $p['_id'] = (string) $p['_id'];
+                echo json_encode($p);
+             } else {
+                echo json_encode(null);
+             }
         }
-    } catch (\Exception $e) {
+    } catch (Exception $e) {
+        // If ID is malformed string for ObjectId, it throws exception, handle gracefully
         echo json_encode(['error' => 'Invalid ID']);
     }
 } else {
-    $sql = "SELECT * FROM products WHERE 1=1";
-    $params = [];
+    $filter = [];
     
-    // Normalize category/animal
+    // Normalize category/animal logic (assuming animal is a synonym for category in frontend)
     $targetCat = $animal ?: $category;
     if ($targetCat) {
-        $sql .= " AND JSON_UNQUOTE(JSON_EXTRACT(data, '$.category')) = ?";
-        $params[] = $targetCat;
+        $filter['category'] = $targetCat;
     }
 
     if ($type) {
-        $sql .= " AND JSON_UNQUOTE(JSON_EXTRACT(data, '$.type')) = ?";
-        $params[] = $type;
+        $filter['type'] = $type;
     }
     if ($brand) {
-        $sql .= " AND JSON_UNQUOTE(JSON_EXTRACT(data, '$.brand')) = ?";
-        $params[] = $brand;
+        $filter['brand'] = $brand;
     }
 
     if ($search) {
-        $sql .= " AND JSON_UNQUOTE(JSON_EXTRACT(data, '$.name')) LIKE ?";
-        $params[] = '%' . $search . '%';
+        $filter['name'] = ['$regex' => $search, '$options' => 'i'];
     }
 
     try {
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute($params);
-        $rows = $stmt->fetchAll();
+        $cursor = $collection->find($filter);
         
         $products = [];
-        foreach ($rows as $row) {
-            $p = json_decode($row['data'], true);
-            // Ensure ID is set in the object (it is in our schema, but just in case)
-            $p['_id'] = $row['_id'];
+        foreach ($cursor as $document) {
+            $p = (array) $document;
+            if (isset($p['_id']) && $p['_id'] instanceof MongoDB\BSON\ObjectId) {
+                $p['_id'] = (string) $p['_id'];
+            }
             $products[] = $p;
         }
 
         echo json_encode($products);
-        } catch (\Exception $e) {
-            echo json_encode([]);
-        }
+    } catch (Exception $e) {
+        echo json_encode([]);
+    }
 }
 ?>
